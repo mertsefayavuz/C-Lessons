@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+
+<html lang="tr"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>6 Günlük C Dersi Sunumları</title> <style> @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+    :root {
+        --primary-bg: #f4f7f9;
+        --slide-bg: #ffffff;
+        --text-color: #333;
+        --header-color: #2c3e50;
+        --accent-color: #3498db;
+        --code-bg: #2d2d2d;
+        --code-text: #f8f8f2;
+        --quiz-accent: #e67e22;
+        --func-accent: #27ae60;
+    }
+
+    body, html {
+        height: 100%;
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background-color: var(--primary-bg);
+        color: var(--text-color);
+        overflow: hidden;
+    }
+
+    .presentation-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .slide {
+        display: none;
+        width: 90%;
+        height: 85%;
+        max-width: 1200px;
+        background-color: var(--slide-bg);
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        padding: 40px;
+        overflow-y: auto;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .slide.active {
+        display: flex;
+    }
+
+    .slide h1, .slide h2 {
+        color: var(--header-color);
+        border-bottom: 2px solid var(--accent-color);
+        padding-bottom: 10px;
+        margin-top: 0;
+    }
+    
+    .slide h1 { font-size: 2.5em; text-align: center; }
+    .slide h2 { font-size: 1.8em; }
+    .slide p, .slide li { font-size: 1.1em; line-height: 1.7; }
+    .slide ul { padding-left: 20px; }
+
+    pre {
+        background-color: var(--code-bg);
+        color: var(--code-text);
+        padding: 20px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 1em;
+        font-family: 'Courier New', Courier, monospace;
+    }
+
+    code.inline {
+        background-color: #e8f0fe;
+        color: #c0392b;
+        padding: 3px 6px;
+        border-radius: 5px;
+    }
+
+    .nav-controls {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+        background-color: rgba(255,255,255,0.9);
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .nav-button {
+        padding: 10px 25px;
+        border: none;
+        background-color: var(--accent-color);
+        color: white;
+        border-radius: 30px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 600;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .nav-button:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+    }
+
+    #slide-counter {
+        align-self: center;
+        font-weight: 600;
+        color: var(--header-color);
+    }
+    
+    .columns {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+    }
+    .column {
+        flex: 1;
+    }
+    
+    .quiz h2 { border-bottom-color: var(--quiz-accent); }
+    .quiz li { padding-left: 10px; border-left: 3px solid #f39c12; margin-bottom: 15px; }
+
+    .functions h2 { border-bottom-color: var(--func-accent); }
+    .functions li { padding-left: 10px; border-left: 3px solid #2ecc71; margin-bottom: 10px; }
+    .functions code { font-weight: bold; }
+
+    /* İlerleme çubuğu */
+    .progress-track {
+        position: fixed;
+        bottom: 70px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 1200px;
+        height: 6px;
+        background: rgba(0,0,0,0.08);
+        border-radius: 4px;
+        overflow: hidden;
+        z-index: 10;
+    }
+    .progress-bar {
+        width: 0%;
+        height: 100%;
+        background: var(--accent-color);
+        transition: width 0.3s ease;
+    }
+
+    /* Mobil duyarlılık */
+    @media (max-width: 768px) {
+        .slide { padding: 20px; height: 80%; }
+        .slide h1 { font-size: 2em; }
+        .slide h2 { font-size: 1.5em; }
+        .columns { flex-direction: column; }
+        .nav-controls { gap: 10px; padding: 8px 16px; }
+        .nav-button { padding: 8px 18px; }
+        .progress-track { bottom: 64px; }
+    }
+
+    /* Yazdırma/PDF */
+    @media print {
+        body, html { overflow: visible; background: white; }
+        .presentation-container { height: auto; }
+        .slide { display: block !important; width: auto; height: auto; box-shadow: none; border-radius: 0; page-break-after: always; }
+        .nav-controls, .progress-track { display: none !important; }
+    }
+
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+</head> <body>
+
+<div class="presentation-container">
+    <div class="slide active">
+        <h1>1. Gün: C'ye Hızlı Başlangıç</h1>
+        <p style="text-align: center; font-size: 1.4em;">Temeller, Değişkenler ve Karar Yapıları</p>
+    </div>
+
+    <div class="slide">
+        <h2>İlk Program: Merhaba Dünya!</h2>
+        <p>Her C programı bir <code class="inline">main()</code> fonksiyonu ile başlar. Bu, programın giriş noktasıdır. Ekrana bir şey yazdırmak için <code class="inline">printf()</code> fonksiyonunu kullanırız.</p>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+int main() {
+    printf("Merhaba Dunya!\n");
+    return 0;
+}</code></pre> </div>
+
+    <div class="slide">
+        <h2>Derleme ve Çalıştırma</h2>
+        <p>Yazdığımız C kodunu (.c uzantılı dosya) bilgisayarın anlayacağı makine koduna çevirme işlemine <strong>derleme</strong> denir.</p>
+        <pre><code class="language-bash">gcc merhaba.c -o merhaba
+./merhaba</code></pre> <p><strong>Çıktı:</strong> <code class="inline">Merhaba Dunya!</code></p> </div>
+
+    <div class="slide">
+        <h2>Değişkenler ve Veri Tipleri</h2>
+        <p>Değişkenler, verileri saklamak için kullandığımız isimlendirilmiş bellek alanlarıdır.</p>
+        <pre><code class="language-c">int yas = 25;
+float ortalama = 85.5;
+char harf = 'A';
+
+printf("Yaş: %d, Ortalama: %.1f, Baş Harf: %c\n", yas, ortalama, harf);</code></pre> </div>
+
+    <div class="slide">
+        <h2>Kullanıcıdan Veri Alma: <code class="inline">scanf()</code></h2>
+        <p><code class="inline">scanf()</code> fonksiyonu, kullanıcıdan veri almak için kullanılır. Değişkenin bellek adresini belirtmek için isminin önüne <code class="inline">&</code> işareti konur.</p>
+        <pre><code class="language-c">int sayi;
+printf("Lutfen bir tam sayi girin: ");
+scanf("%d", &sayi);
+printf("Girdiginiz sayi: %d\n", sayi);</code></pre> </div>
+
+    <div class="slide">
+        <h2>Karar Yapıları: <code class="inline">if-else</code></h2>
+        <p>Programın akışını belirli koşullara göre yönlendirmek için <code class="inline">if-else</code> kullanılır.</p>
+        <pre><code class="language-c">if (sayi % 2 == 0) {
+    printf("%d bir cift sayidir.\n", sayi);
+} else {
+    printf("%d bir tek sayidir.\n", sayi);
+}</code></pre> </div>
+
+    <div class="slide functions">
+        <h2>1. Gün: Yeni Fonksiyonlar</h2>
+        <p>Bugünkü konularla birlikte karakter bazlı giriş/çıkış ve karakter tipi kontrolü için harika araçlar öğreniyoruz.</p>
+        <ul>
+            <li><code>&lt;stdio.h&gt;</code> Kütüphanesi:
+                <ul>
+                    <li><code>getchar()</code>: Klavyeden tek bir karakter okur.</li>
+                    <li><code>putchar()</code>: Ekrana tek bir karakter yazar.</li>
+                </ul>
+            </li>
+            <li><code>&lt;ctype.h&gt;</code> Kütüphanesi (if-else ile pratik için mükemmel):
+                <ul>
+                    <li><code>isdigit()</code>: Karakterin rakam olup olmadığını kontrol eder.</li>
+                    <li><code>isalpha()</code>: Karakterin harf olup olmadığını kontrol eder.</li>
+                    <li><code>isspace()</code>: Karakterin boşluk olup olmadığını kontrol eder.</li>
+                    <li><code>isupper()</code> / <code>islower()</code>: Büyük/küçük harf kontrolü yapar.</li>
+                    <li><code>toupper()</code> / <code>tolower()</code>: Harfi büyük/küçük harfe çevirir.</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="slide quiz">
+        <h2>1. Gün: Quiz Konuları</h2>
+        <ul>
+            <li>Kullanıcıdan iki tam sayı alın; bu sayıların toplamını ve farkını ekrana yazdıran bir program yazın.</li>
+            <li>Girilen bir sayının pozitif mi, negatif mi, yoksa sıfır mı olduğunu kontrol eden bir program yazın.</li>
+            <li>Kullanıcıdan tek bir karakter alıp, bu karakterin harf mi, rakam mı yoksa özel bir karakter mi olduğunu <code>ctype.h</code> fonksiyonları ile bulan programı yazın.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <h1>2. Gün: Tekrarlayan İşlemler ve Döngüler</h1>
+        <p style="text-align: center; font-size: 1.4em;"><code class="inline">for</code>, <code class="inline">while</code> ve Matematiksel İşlemler</p>
+    </div>
+
+    <div class="slide">
+        <h2><code class="inline">for</code> Döngüsü</h2>
+        <p>Belirli sayıda tekrar eden işlemler için idealdir. Yapısı: <code class="inline">for(başlangıç; koşul; artış)</code></p>
+        <pre><code class="language-c">// 1'den 5'e kadar (5 dahil) ekrana yazdırır
+for (int i = 1; i <= 5; i++) {
+    printf("Dongu adimi: %d\n", i);
+}</code></pre> </div>
+
+    <div class="slide">
+        <h2><code class="inline">while</code> Döngüsü</h2>
+        <p>Belirli bir koşul doğru olduğu sürece çalışmaya devam eder.</p>
+        <pre><code class="language-c">int sayi = 1;
+while (sayi > 0) {
+    printf("Pozitif bir sayi girin (cikmak icin 0 veya negatif): ");
+    scanf("%d", &sayi);
+    if (sayi > 0) {
+        printf("Girdiginiz sayinin karesi: %d\n", sayi * sayi);
+    }
+}</code></pre> </div>
+
+    <div class="slide functions">
+        <h2>2. Gün: Yeni Fonksiyonlar</h2>
+        <p>Döngüler, matematiksel hesaplamalar ve rastgelelik gerektiren durumlar için çok kullanışlıdır.</p>
+        <ul>
+            <li><code>&lt;math.h&gt;</code> Kütüphanesi:
+                <ul>
+                    <li><code>pow(taban, us)</code>: Üs alma işlemi yapar.</li>
+                    <li><code>sqrt(sayi)</code>: Karekök hesaplar.</li>
+                    <li><code>fabs(sayi)</code>: Bir sayının mutlak değerini döndürür (float/double için).</li>
+                    <li><code>sin()</code>, <code>cos()</code>, <code>tan()</code>: Trigonometrik fonksiyonlar.</li>
+                </ul>
+            </li>
+             <li><code>&lt;stdlib.h&gt;</code> & <code>&lt;time.h&gt;</code> Kütüphaneleri (Rastgele Sayılar):
+                <ul>
+                    <li><code>srand(time(NULL))</code>: Rastgele sayı üretecini başlatır (genellikle programın başında bir kez).</li>
+                    <li><code>rand()</code>: Rastgele bir tam sayı üretir.</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="slide quiz">
+        <h2>2. Gün: Quiz Konuları</h2>
+        <ul>
+            <li>1'den 10'a kadar olan sayıların küplerini <code>for</code> ve <code>pow()</code> fonksiyonu ile ekrana yazdırın.</li>
+            <li>Kullanıcı 0 (sıfır) girene kadar girdiği sayıları toplayan ve sonunda toplamı gösteren bir programı <code>while</code> döngüsü ile yazın.</li>
+            <li>1 ile 100 arasında rastgele 5 sayı üretip ekrana yazdıran bir program yazın.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <h1>3. Gün: Veri Grupları ve Kodu Düzenleme</h1>
+        <p style="text-align: center; font-size: 1.4em;">Diziler, Stringler ve Fonksiyonlar</p>
+    </div>
+    
+    <div class="slide">
+        <h2>Diziler (Arrays)</h2>
+        <p>Aynı tipteki birden çok veriyi bir arada tutan yapılardır. Elemanlara indeks numarası (0'dan başlar) ile erişilir.</p>
+        <pre><code class="language-c">int notlar[5] = {85, 90, 75, 100, 95};
+int toplam = 0;
+for (int i = 0; i < 5; i++) {
+    toplam += notlar[i];
+}
+double ortalama = (double)toplam / 5.0;
+printf("Notlarin ortalamasi: %.2f\n", ortalama);</code></pre> </div>
+
+    <div class="slide">
+        <h2>String'ler (Karakter Dizileri)</h2>
+        <p>String'ler aslında sonunda özel bir sonlandırıcı karakter (<code class="inline">\0</code>) bulunan karakter dizileridir.</p>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt; // String fonksiyonları için
+
+char isim[50];
+printf("Isminizi girin: ");
+fgets(isim, 50, stdin);
+isim[strcspn(isim, "\n")] = '\0'; // Satır sonu karakterini temizle
+printf("Merhaba, %s!\n", isim);
+printf("Isminizin uzunlugu: %zu karakter\n", strlen(isim));</code></pre> </div>
+
+    <div class="slide">
+        <h2>Fonksiyon Nedir?</h2>
+        <p>Fonksiyonlar, belirli bir işi yapmak üzere tasarlanmış, yeniden kullanılabilir kod bloklarıdır. Programı modüler hale getirir ve okunabilirliği artırırlar.</p>
+         <pre><code class="language-c">geri_donus_tipi fonksiyon_adi(parametreler) {
+    // Yapılacak işlemler
+    return deger; // (varsa)
+}</code></pre> </div>
+
+    <div class="slide">
+        <h2>Fonksiyon Örneği</h2>
+        <p>İki sayıyı toplayıp sonucunu döndüren basit bir fonksiyon.</p>
+        <pre><code class="language-c">// Fonksiyon tanımı
+int topla(int sayi1, int sayi2) {
+    return sayi1 + sayi2;
+}
+
+int main() {
+    int sonuc = topla(10, 20); // Fonksiyonu çağırma
+    printf("Sonuc: %d\n", sonuc);
+    return 0;
+}</code></pre> </div>
+
+    <div class="slide functions">
+        <h2>3. Gün: Yeni Fonksiyonlar</h2>
+        <p>Diziler ve özellikle stringlerle çalışırken hayat kurtaran fonksiyonlar.</p>
+        <ul>
+            <li><code>&lt;string.h&gt;</code> Kütüphanesi:
+                <ul>
+                    <li><code>strlen(str)</code>: String'in uzunluğunu verir.</li>
+                    <li><code>strcpy(hedef, kaynak)</code>: Bir string'i diğerine kopyalar.</li>
+                    <li><code>strcat(hedef, kaynak)</code>: Bir string'in sonuna diğerini ekler.</li>
+                    <li><code>strcmp(str1, str2)</code>: İki string'i alfabetik olarak karşılaştırır.</li>
+                    <li><code>strstr(str, aranan)</code>: Bir string içinde başka bir metin arar.</li>
+                </ul>
+            </li>
+            <li><code>&lt;stdlib.h&gt;</code> Kütüphanesi (String'den Sayıya Dönüşüm):
+                <ul>
+                    <li><code>atoi(str)</code>: String'i integer'a çevirir ("123" -> 123).</li>
+                    <li><code>atof(str)</code>: String'i double'a çevirir ("3.14" -> 3.14).</li>
+                </ul>
+            </li>
+             <li><code>&lt;stdio.h&gt;</code> Kütüphanesi (String'e Yazma/Okuma):
+                <ul>
+                    <li><code>sprintf(hedef_str, format, ...)</code>: printf gibi ama çıktıyı bir string'e yazar.</li>
+                    <li><code>sscanf(kaynak_str, format, ...)</code>: scanf gibi ama girdiyi bir string'den okur.</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+    
+     <div class="slide quiz">
+        <h2>3. Gün: Quiz Konuları</h2>
+        <ul>
+            <li>10 elemanlı bir tam sayı dizisi oluşturup, bu dizinin en büyük elemanını bulan bir program yazın.</li>
+            <li>Parametre olarak bir yarıçap alan ve dairenin alanını hesaplayıp döndüren <code>daireAlaniHesapla</code> fonksiyonu yazın.</li>
+            <li>Kullanıcıdan iki kelime alıp bu kelimelerin aynı olup olmadığını <code>strcmp</code> ile kontrol ederek "Aynı" veya "Farklı" çıktısı veren bir program yazın.</li>
+        </ul>
+    </div>
+    
+    <div class="slide">
+        <h1>4. Gün: Belleğin Efendisi</h1>
+        <p style="text-align: center; font-size: 1.4em;">Pointer'lara Giriş</p>
+    </div>
+
+    <div class="slide">
+        <h2>Pointer Nedir?</h2>
+        <p>Pointer (işaretçi), başka bir değişkenin <strong>bellek adresini</strong> tutan özel bir değişkendir.</p>
+        <ul>
+            <li><code class="inline">&</code> (Adres Operatörü): Bir değişkenin bellek adresini verir.</li>
+            <li><code class="inline">*</code> (Değer Operatörü / Dereference): Bir pointer'ın gösterdiği adresteki değeri verir.</li>
+        </ul>
+         <pre><code class="language-c">int sayi = 10;
+int *ptr = &sayi; // 'sayi' değişkeninin adresini 'ptr'ye ata
+
+printf("sayi'nin degeri: %d\n", *ptr); // Pointer üzerinden değere erişim
+*ptr = 20; // Pointer üzerinden 'sayi' değişkeninin değerini değiştir
+printf("Yeni deger: %d\n", sayi);</code></pre> </div>
+
+    <div class="slide">
+        <h2>Fonksiyonlarda Pointer Kullanımı</h2>
+        <p>Fonksiyonların, dışarıdaki değişkenlerin değerlerini kalıcı olarak değiştirmesini sağlar (Pass-by-pointer).</p>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+void degerleriDegistir(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+int main() {
+    int x = 5, y = 10;
+    degerleriDegistir(&x, &y); // Fonksiyona değişkenlerin adreslerini gönder
+    printf("x = %d, y = %d\n", x, y); // Çıktı: x = 10, y = 5
+    return 0;
+}</code></pre> </div>
+
+     <div class="slide quiz">
+        <h2>4. Gün: Quiz Konuları</h2>
+        <ul>
+            <li><code>main</code> içinde tanımlanmış bir <code>int</code> değişkeninin değerini, yazacağınız bir <code>ikiyleCarp</code> fonksiyonu ile kalıcı olarak değiştirin. Fonksiyona değişkenin adresi gönderilmelidir.</li>
+            <li>Bir tam sayı dizisi ve boyutunu parametre olarak alan ve dizideki tüm elemanların değerini bir artıran bir fonksiyonu pointer kullanarak yazın.</li>
+            <li>İki tam sayı pointer'ı alan ve bu pointer'ların gösterdiği değerlerden büyük olanın adresini döndüren bir fonksiyon yazın.</li>
+        </ul>
+    </div>
+    
+    <div class="slide">
+        <h1>5. Gün: Özel Veri Tipleri ve Dinamik Bellek</h1>
+        <p style="text-align: center; font-size: 1.4em;"><code class="inline">struct</code> ve <code class="inline">malloc</code>, <code>free</code></p>
+    </div>
+    
+    <div class="slide">
+        <h2>Yapılar: <code class="inline">struct</code></h2>
+        <p><code class="inline">struct</code>, farklı tipteki verileri tek bir çatı altında toplamamızı sağlayan bir yapıdır. Kendi veri tipimizi oluşturmak gibidir.</p>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+struct Ogrenci {
+    char isim[50];
+    int numara;
+};
+
+int main() {
+    struct Ogrenci ogr1;
+    strcpy(ogr1.isim, "Ali Veli");
+    ogr1.numara = 123;
+    printf("Isim: %s, Numara: %d\n", ogr1.isim, ogr1.numara);
+    return 0;
+}</code></pre> </div>
+
+    <div class="slide">
+        <h2>Dinamik Bellek: <code class="inline">malloc</code> ve <code class="inline">free</code></h2>
+        <p>Programın başında ne kadar belleğe ihtiyacımız olduğunu bilmediğimiz durumlarda, çalışma anında bellek ayırmamızı sağlar.</p>
+         <pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int n;
+printf("Kac adet sayi gireceksiniz? ");
+scanf("%d", &n);
+
+// n adet integer için bellekte yer ayır
+int *dizi = malloc(n * sizeof(int));
+if (dizi == NULL) {
+    // Hata kontrolü
+}
+
+// ... dizi kullanılır ...
+
+free(dizi); // Ayrılan belleği geri ver</code></pre> </div>
+
+    <div class="slide functions">
+        <h2>5. Gün: Yeni Fonksiyonlar</h2>
+        <p>Dinamik bellek yönetimi ve program kontrolü için kritik fonksiyonlar.</p>
+        <ul>
+            <li><code>&lt;stdlib.h&gt;</code> Kütüphanesi (Bellek Yönetimi):
+                <ul>
+                    <li><code>malloc(boyut)</code>: Belirtilen byte kadar bellek ayırır.</li>
+                    <li><code>calloc(adet, boyut)</code>: Belirtilen adette ve boyutta eleman için yer ayırır ve içini sıfırlar.</li>
+                    <li><code>realloc(pointer, yeni_boyut)</code>: Daha önce ayrılmış bir bellek bloğunu yeniden boyutlandırır.</li>
+                    <li><code>free(pointer)</code>: Ayrılmış belleği sisteme iade eder.</li>
+                </ul>
+            </li>
+             <li><code>&lt;stdlib.h&gt;</code> Kütüphanesi (Program Kontrolü):
+                <ul>
+                     <li><code>exit(status_kodu)</code>: Programı anında sonlandırır. Bellek ayrılamadığında kullanışlıdır.</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="slide quiz">
+        <h2>5. Gün: Quiz Konuları</h2>
+        <ul>
+            <li><code class="inline">Kitap</code> adında bir <code class="inline">struct</code> oluşturun (isim, yazar, sayfa_sayisi). <code class="inline">main</code> içinde bu yapıdan bir değişken oluşturup bilgilerini doldurun ve ekrana yazdırın.</li>
+            <li>Kullanıcıdan kaç öğrenci bilgisi gireceğini öğrenin. Ardından <code>malloc</code> ile bir <code>Ogrenci</code> struct dizisi için yer ayırın ve kullanıcıdan bilgileri alıp bu diziye kaydedin.</li>
+            <li>Önceki soruda oluşturduğunuz dinamik öğrenci dizisindeki tüm öğrencilerin bilgilerini ekrana yazdırdıktan sonra <code>free</code> ile belleği iade edin.</li>
+        </ul>
+    </div>
+    
+    <div class="slide">
+        <h1>6. Gün: Veriyi Kalıcı Hale Getirme</h1>
+        <p style="text-align: center; font-size: 1.4em;">Dosya İşlemleri</p>
+    </div>
+    
+    <div class="slide">
+        <h2>Dosya Yazma İşlemi</h2>
+        <p>Verileri bir dosyaya kaydetmek için dosya açılır (<code class="inline">fopen</code>), veriler yazılır (<code class="inline">fprintf</code>) ve dosya kapatılır (<code class="inline">fclose</code>).</p>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+FILE *dosya = fopen("notlar.txt", "w"); // Yazma modunda dosyayı aç
+if (dosya == NULL) {
+    // Hata kontrolü
+}
+
+fprintf(dosya, "Bu bir deneme metnidir. Sayi: %d\n", 100);
+
+fclose(dosya); // Dosyayı kapat</code></pre> </div>
+
+    <div class="slide">
+        <h2>Dosya Okuma İşlemi</h2>
+        <p>Dosyadan veri okumak için <code class="inline">fscanf</code> (formatlı okuma) veya <code class="inline">fgets</code> (satır satır okuma) kullanılabilir.</p>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+
+FILE *dosya = fopen("notlar.txt", "r"); // Okuma modunda aç
+char satir[100];
+
+if (dosya == NULL) {
+    // Hata kontrolü
+}
+
+// Dosyanın sonuna gelene kadar satır satır oku
+while (fgets(satir, sizeof(satir), dosya) != NULL) {
+    printf("%s", satir);
+}
+
+fclose(dosya);</code></pre> </div>
+
+    <div class="slide functions">
+        <h2>6. Gün: Yeni Fonksiyonlar</h2>
+        <p>Dosyalarla çalışırken ihtiyacınız olacak tüm temel araçlar.</p>
+        <ul>
+            <li><code>&lt;stdio.h&gt;</code> Kütüphanesi (Dosya Erişimi):
+                <ul>
+                    <li><code>fopen(isim, mod)</code>, <code>fclose(dosya)</code>: Dosya açma ve kapama.</li>
+                    <li><code>fprintf(dosya, ...)</code>, <code>fscanf(dosya, ...)</code>: Dosyaya/dosyadan formatlı yazma/okuma.</li>
+                    <li><code>fgetc(dosya)</code>, <code>fputc(karakter, dosya)</code>: Tek karakter okuma/yazma.</li>
+                    <li><code>fgets(str, boyut, dosya)</code>, <code>fputs(str, dosya)</code>: Satır okuma/yazma.</li>
+                    <li><code>fread(...)</code>, <code>fwrite(...)</code>: İkili (binary) veri okuma/yazma.</li>
+                </ul>
+            </li>
+             <li><code>&lt;stdio.h&gt;</code> Kütüphanesi (Dosya Yönetimi):
+                <ul>
+                     <li><code>rewind(dosya)</code>: Dosya işaretçisini başa sarar.</li>
+                     <li><code>remove(dosya_adi)</code>: Dosyayı siler.</li>
+                     <li><code>rename(eski_ad, yeni_ad)</code>: Dosyanın adını değiştirir.</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="slide quiz">
+        <h2>6. Gün: Quiz Konuları</h2>
+        <ul>
+            <li>Kullanıcıdan adını, soyadını ve yaşını alıp "bilgiler.txt" adında bir dosyaya "Ad: [Ad], Soyad: [Soyad], Yaş: [Yaş]" formatında yazan bir program oluşturun.</li>
+            <li>"siir.txt" adında bir dosya oluşturup içine birkaç satır metin yazın. Sonra bu dosyayı satır satır okuyup her satırı numaralandırarak ekrana yazdıran bir program oluşturun.</li>
+            <li>Bir dosyada bulunan sayıları (her satırda bir sayı olduğunu varsayın) okuyup bu sayıların toplamını ve ortalamasını hesaplayıp ekrana yazdırın.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <h1>Tebrikler!</h1>
+        <p style="text-align: center; font-size: 1.4em;">6 Günlük C Programlama temel eğitimini tamamladınız.</p>
+        <p>Artık C dilinin temel yapılarına, bellek yönetimine ve dosya işlemlerine hakimsiniz. Bol bol pratik yaparak ve küçük projeler geliştirerek bu bilgileri kalıcı hale getirebilirsiniz.</p>
+    </div>
+
+    </div>
+
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="nav-controls">
+    <button class="nav-button" id="prevBtn">Önceki</button>
+    <span id="slide-counter"></span>
+    <button class="nav-button" id="nextBtn">Sonraki</button>
+</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideCounter = document.getElementById('slide-counter');
+    const progressBar = document.getElementById('progressBar');
+    let currentSlide = 0;
+
+    // Gün aralıklarını çıkar ("X. Gün" başlıklı slaytlarla başlar, başka bir başlıkla bitirir)
+    const dayRanges = buildDayRanges(slides);
+
+    function buildDayRanges(slides) {
+        const ranges = [];
+        let currentStart = null;
+        slides.forEach((slide, i) => {
+            const h1 = slide.querySelector('h1');
+            const isDayHeader = h1 && /^\s*\d+\.\s*Gün\b/.test(h1.textContent);
+            const isNonDayHeader = h1 && !/^\s*\d+\.\s*Gün\b/.test(h1.textContent);
+            if (isDayHeader) {
+                if (currentStart !== null) {
+                    ranges.push({ start: currentStart, end: i - 1 });
+                }
+                currentStart = i;
+            } else if (isNonDayHeader && currentStart !== null) {
+                ranges.push({ start: currentStart, end: i - 1 });
+                currentStart = null;
+            }
+        });
+        if (currentStart !== null) {
+            ranges.push({ start: currentStart, end: slides.length - 1 });
+        }
+        return ranges;
+    }
+
+    function getDayRangeForIndex(index) {
+        for (let j = 0; j < dayRanges.length; j++) {
+            const r = dayRanges[j];
+            if (index >= r.start && index <= r.end) return r;
+        }
+        return null;
+    }
+
+    function computeDayProgress(index) {
+        const range = getDayRangeForIndex(index);
+        if (range) {
+            const within = index - range.start + 1; // 1-based
+            const total = range.end - range.start + 1;
+            return Math.round((within / total) * 100);
+        }
+        // Gün dışındaki slaytlar için: eğer günlerden sonra ise %100'de tut, öncesinde %0
+        if (dayRanges.length > 0) {
+            const last = dayRanges[dayRanges.length - 1];
+            if (index > last.end) return 100;
+        }
+        return 0;
+    }
+
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.remove('active');
+            if (i === index) {
+                slide.classList.add('active');
+            }
+        });
+        slideCounter.textContent = `${index + 1} / ${slides.length}`;
+        if (progressBar) {
+            const pct = computeDayProgress(index);
+            progressBar.style.width = `${pct}%`;
+        }
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === slides.length - 1;
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentSlide > 0) {
+            currentSlide--;
+            showSlide(currentSlide);
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentSlide < slides.length - 1) {
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+    });
+    
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') nextBtn.click();
+        else if (e.key === 'ArrowLeft') prevBtn.click();
+    });
+
+    showSlide(currentSlide);
+
+    // Prism sözdizimi renklendirme (mevcutsa)
+    if (window.Prism && Prism.highlightAll) {
+        Prism.highlightAll();
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-clike.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-c.min.js"></script>
+</body> </html>
